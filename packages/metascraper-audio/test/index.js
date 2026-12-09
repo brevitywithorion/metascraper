@@ -76,6 +76,14 @@ test('a:href', async t => {
   t.snapshot(metadata)
 })
 
+test('relative a:href', async t => {
+  const html = '<a href="/file-examples/sample.mp3">Download</a>'
+  const url = 'https://cdn.microlink.io'
+  const metascraper = createMetascraper()
+  const metadata = await metascraper({ html, url })
+  t.is(metadata.audio, 'https://cdn.microlink.io/file-examples/sample.mp3')
+})
+
 test('jsonld:contentUrl', async t => {
   const html = `<script type="application/ld+json">
         {"@context":"http://schema.org","@type":"AudioObject","@id":"https://example.com/audio.mp3","contentUrl":"https://example.com/audio.mp3"}
