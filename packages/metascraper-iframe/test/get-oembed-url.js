@@ -45,3 +45,11 @@ test('ensure output URL is absolute', t => {
   const jsonUrl = getOembedUrl(url, cheerio.load(html))
   t.is(jsonUrl, `${url}${oembedUrl}`)
 })
+
+test('ignore an oEmbed URL that cannot be resolved', t => {
+  const url = 'https://example.com'
+  ;['javascript:void(0)', 'http://[bad'].forEach(oembedUrl => {
+    const html = `<link rel="alternate" type="application/json+oembed" href="${oembedUrl}">`
+    t.is(getOembedUrl(url, cheerio.load(html)), undefined)
+  })
+})

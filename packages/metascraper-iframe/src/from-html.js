@@ -13,7 +13,10 @@ const getOembedUrl = memoizeOne(
 
     if (!oembedUrl) return
 
-    const oembedUrlObj = new URL(normalizeUrl(url, oembedUrl))
+    const resolvedUrl = normalizeUrl(url, oembedUrl)
+    if (!resolvedUrl) return
+
+    const oembedUrlObj = new URL(resolvedUrl)
 
     forEach(iframe, (value, key) =>
       oembedUrlObj.searchParams.append(key.toLowerCase(), value)

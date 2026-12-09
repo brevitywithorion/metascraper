@@ -97,3 +97,14 @@ test('get iframe from twitter player', async t => {
     '<iframe src="https://share.transistor.fm/e/ddad295d" frameborder="0" scrolling="no" width="100" height="180" maxWidth="350"></iframe>'
   )
 })
+
+test('fall back to twitter player when the oEmbed URL cannot be resolved', async t => {
+  const url = 'https://example.com'
+  const html = `
+    <meta name="twitter:player" content="https://player.example.com/embed/1">
+    <link rel="alternate" type="application/json+oembed" href="javascript:void(0)">
+  `
+  const metascraper = createMetascraper([createMetascraperIframe()])
+  const { iframe } = await metascraper({ url, html })
+  t.true(iframe.includes('src="https://player.example.com/embed/1"'))
+})
