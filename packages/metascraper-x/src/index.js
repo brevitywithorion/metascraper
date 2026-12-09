@@ -24,6 +24,9 @@ const toUrl = toRule(url)
 
 const X_DOMAINS = ['twitter.com', 'x.com']
 
+// First path segments that are X routes, not usernames.
+const RESERVED_ROUTES = ['home', 'i', 'search', 'explore', 'settings']
+
 const test = memoizeOne(url => isUrlOnDomains(url, X_DOMAINS))
 
 const getAuthorName = memoizeOne(ogTitle =>
@@ -37,9 +40,9 @@ module.exports = ({ resolveUrl = url => url } = {}) => {
       toTitle(($, url) => {
         const username = new URL(url).pathname.split('/')[1]
         const authorName = getAuthorName($meta('og:title')($))
-        return authorName
-          ? `${authorName} (@${username}) on X`
-          : `@${username} on X`
+        if (authorName) return `${authorName} (@${username}) on X`
+        if (!username || RESERVED_ROUTES.includes(username)) return
+        return `@${username} on X`
       })
     ],
     url: [toUrl($ => $('link[rel="canonical"]').attr('href'))],

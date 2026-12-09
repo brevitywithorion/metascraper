@@ -171,3 +171,27 @@ test('from a post with a name containing "on X"', async t => {
   const metadata = await metascraper({ url, html })
   t.snapshot(metadata)
 })
+
+test('no made-up title for non-profile routes', async t => {
+  const metascraper = require('metascraper')([metascraperX()])
+  for (const url of [
+    'https://x.com/',
+    'https://x.com/home',
+    'https://x.com/i/flow/login',
+    'https://x.com/search?q=node',
+    'https://x.com/explore',
+    'https://x.com/settings'
+  ]) {
+    const { title } = await metascraper({ url, html: '<html></html>' })
+    t.is(title, null, url)
+  }
+})
+
+test('title from the username when og:title has no author', async t => {
+  const metascraper = require('metascraper')([metascraperX()])
+  const { title } = await metascraper({
+    url: 'https://x.com/kikobeats',
+    html: '<html></html>'
+  })
+  t.is(title, '@kikobeats on X')
+})
